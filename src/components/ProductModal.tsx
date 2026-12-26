@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
-import { ShoppingBag, X } from 'lucide-react';
+import { Ruler, ShoppingBag, X } from 'lucide-react';
 import { formatINR, type Product } from '../data/products';
 import { useFocusTrap } from '../hooks/useFocusTrap';
 import { ALLOWED_SIZES, type AllowedSize } from '../utils/security';
 import { GarmentPreview } from './GarmentPreview';
+import { SizeGuideModal } from './SizeGuideModal';
 
 interface ProductModalProps {
   product: Product | null;
@@ -14,12 +15,14 @@ interface ProductModalProps {
 export function ProductModal({ product, onClose, onAddToCart }: ProductModalProps) {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [selectedSize, setSelectedSize] = useState<AllowedSize>('L');
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
 
-  useFocusTrap(Boolean(product), modalRef, onClose);
+  useFocusTrap(Boolean(product) && !sizeGuideOpen, modalRef, onClose);
 
   useEffect(() => {
     if (product) {
       setSelectedSize(product.sizes.includes('L') ? 'L' : product.sizes[0]);
+      setSizeGuideOpen(false);
     }
   }, [product]);
 
@@ -112,9 +115,19 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
               </p>
 
               <fieldset className="mt-5">
-                <legend className="text-xs font-semibold text-[#111315] mb-2">
-                  Select Size
-                </legend>
+                <div className="flex items-center justify-between mb-2">
+                  <legend className="text-xs font-semibold text-[#111315]">
+                    Select Size
+                  </legend>
+                  <button
+                    type="button"
+                    onClick={() => setSizeGuideOpen(true)}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-[#4c5158] hover:text-[#111315] underline underline-offset-4 cursor-pointer"
+                  >
+                    <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Size Guide</span>
+                  </button>
+                </div>
                 <div className="flex items-center gap-2">
                   {ALLOWED_SIZES.filter((s) => product.sizes.includes(s)).map((size) => {
                     const active = size === selectedSize;
@@ -170,6 +183,18 @@ export function ProductModal({ product, onClose, onAddToCart }: ProductModalProp
           </button>
         </div>
       </div>
+
+      <SizeGuideModal
+        open={sizeGuideOpen}
+        initialCut={product.category === 'T-Shirts' ? 'standard' : 'oversized'}
+        canApplySize
+        onApplySize={(size) => {
+          if (product.sizes.includes(size)) {
+            setSelectedSize(size);
+          }
+        }}
+        onClose={() => setSizeGuideOpen(false)}
+      />
     </div>
   );
 }

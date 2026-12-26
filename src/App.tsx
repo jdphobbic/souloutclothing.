@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ArrowUp, ArrowUpRight, ExternalLink, Instagram, Mail, Plus } from 'lucide-react';
+import { ArrowUp, ArrowUpRight, ExternalLink, Instagram, Mail, Plus, Ruler } from 'lucide-react';
 import {
   BRAND_INFO,
   CATEGORIES,
@@ -13,7 +13,9 @@ import { Navbar } from './components/Navbar';
 import { GarmentPreview } from './components/GarmentPreview';
 import { CartDrawer, type CartItem } from './components/CartDrawer';
 import { ProductModal } from './components/ProductModal';
+import { SizeGuideModal } from './components/SizeGuideModal';
 import {
+  ALLOWED_SIZES,
   clampQuantity,
   getTrustedEmail,
   getTrustedInstagramUrl,
@@ -25,10 +27,12 @@ import {
 
 export default function App() {
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory>('All');
+  const [selectedSizeFilter, setSelectedSizeFilter] = useState<AllowedSize | 'All'>('All');
   const [cartItems, setCartItems] = useState<CartItem[]>(loadCartFromStorage);
   const [cartOpen, setCartOpen] = useState(false);
   const [cartBumpKey, setCartBumpKey] = useState(0);
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
+  const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
   const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
 
@@ -40,9 +44,13 @@ export default function App() {
   }, [cartItems]);
 
   const filteredProducts = useMemo(() => {
-    if (selectedCategory === 'All') return PRODUCTS;
-    return PRODUCTS.filter((p) => p.category === selectedCategory);
-  }, [selectedCategory]);
+    return PRODUCTS.filter((p) => {
+      const matchesCat = selectedCategory === 'All' || p.category === selectedCategory;
+      const matchesSize =
+        selectedSizeFilter === 'All' || p.sizes.includes(selectedSizeFilter);
+      return matchesCat && matchesSize;
+    });
+  }, [selectedCategory, selectedSizeFilter]);
 
   const cartCount = useMemo(
     () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
@@ -142,40 +150,115 @@ export default function App() {
               </h2>
             </div>
 
-            <div
-              role="tablist"
-              aria-label="Filter collection by category"
-              className="flex items-center gap-1 p-1 bg-[#eef0f3] rounded-full overflow-x-auto max-w-full"
-            >
-              {CATEGORIES.map((category) => {
-                const active = selectedCategory === category;
-                return (
-                  <button
-                    key={category}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setSelectedCategory(category)}
-                    className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
-                      active
-                        ? 'bg-[#111315] text-white shadow-sm'
-                        : 'text-[#4c5158] hover:text-[#111315]'
-                    }`}
-                  >
-                    {category}
-                  </button>
-                );
-              })}
+            <div className="flex flex-wrap items-center gap-3">
+              <div
+                role="tablist"
+                aria-label="Filter collection by category"
+                className="flex items-center gap-1 p-1 bg-[#eef0f3] rounded-full overflow-x-auto max-w-full"
+              >
+                {CATEGORIES.map((category) => {
+                  const active = selectedCategory === category;
+                  return (
+                    <button
+                      key={category}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setSelectedCategory(category)}
+                      className={`px-3.5 sm:px-4 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'bg-[#111315] text-white shadow-sm'
+                          : 'text-[#4c5158] hover:text-[#111315]'
+                      }`}
+                    >
+                      {category}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div
+                role="group"
+                aria-label="Filter collection by available size"
+                className="inline-flex items-center gap-0.5 p-1 bg-[#eef0f3] rounded-full overflow-x-auto max-w-full"
+              >
+                <span className="text-[11px] font-medium text-[#6d737c] pl-2.5 pr-1 whitespace-nowrap shrink-0">
+                  Size
+                </span>
+                <button
+                  type="button"
+                  aria-pressed={selectedSizeFilter === 'All'}
+                  onClick={() => setSelectedSizeFilter('All')}
+                  className={`px-2.5 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
+                    selectedSizeFilter === 'All'
+                      ? 'bg-[#111315] text-white shadow-sm'
+                      : 'text-[#4c5158] hover:text-[#111315]'
+                  }`}
+                >
+                  All
+                </button>
+                {ALLOWED_SIZES.map((size) => {
+                  const active = selectedSizeFilter === size;
+                  return (
+                    <button
+                      key={size}
+                      type="button"
+                      aria-pressed={active}
+                      aria-label={`Filter by size ${size}`}
+                      onClick={() =>
+                        setSelectedSizeFilter((curr) => (curr === size ? 'All' : size))
+                      }
+                      className={`min-w-[30px] px-2.5 py-1.5 rounded-full text-xs font-semibold transition-colors duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
+                        active
+                          ? 'bg-[#111315] text-white shadow-sm'
+                          : 'text-[#4c5158] hover:text-[#111315]'
+                      }`}
+                    >
+                      {size}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setSizeGuideOpen(true)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#4c5158] hover:text-[#111315] underline underline-offset-4 cursor-pointer whitespace-nowrap"
+              >
+                <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
+                <span>Size Guide</span>
+              </button>
             </div>
           </div>
 
+          {filteredProducts.length === 0 ? (
+            <div className="mt-10 py-14 text-center bg-white border border-[#e5e7eb] rounded-xl">
+              <p className="text-sm font-semibold text-[#111315]">
+                No pieces match {selectedCategory} in size {selectedSizeFilter}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setSelectedCategory('All');
+                  setSelectedSizeFilter('All');
+                }}
+                className="mt-4 px-5 py-2 rounded-full bg-[#111315] text-white text-xs font-medium hover:bg-[#262a30] transition-colors cursor-pointer"
+              >
+                Reset Filters
+              </button>
+            </div>
+          ) : (
           <div
-            key={selectedCategory}
+            key={`${selectedCategory}-${selectedSizeFilter}`}
             className="mt-8 grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
           >
             {filteredProducts.map((product, index) => {
               const justAdded = recentlyAddedId === product.id;
               const priceLabel = formatINR(product.price);
+              const quickAddSize: AllowedSize =
+                selectedSizeFilter !== 'All' && product.sizes.includes(selectedSizeFilter)
+                  ? selectedSizeFilter
+                  : 'L';
               return (
                 <article
                   key={product.id}
@@ -247,13 +330,13 @@ export default function App() {
 
                       <button
                         type="button"
-                        onClick={() => handleAddToCart(product, 'L')}
+                        onClick={() => handleAddToCart(product, quickAddSize)}
                         className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
                           justAdded
                             ? 'bg-[#1f5132] text-white'
                             : 'bg-[#111315] hover:bg-[#2a2e35] text-white'
                         }`}
-                        aria-label={`Add ${product.title} (${priceLabel}) to bag`}
+                        aria-label={`Add ${product.title} size ${quickAddSize} (${priceLabel}) to bag`}
                       >
                         {justAdded ? (
                           <>
@@ -284,6 +367,7 @@ export default function App() {
               );
             })}
           </div>
+          )}
         </section>
 
         {/* Studio Rack Lookbook Band */}
@@ -377,6 +461,15 @@ export default function App() {
           <p>© {new Date().getFullYear()} Soul Clothing. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-4">
+            <button
+              type="button"
+              onClick={() => setSizeGuideOpen(true)}
+              className="inline-flex items-center gap-1.5 text-[#4c5158] hover:text-[#111315] hover:underline underline-offset-4 cursor-pointer"
+            >
+              <Ruler className="w-3.5 h-3.5" aria-hidden="true" />
+              <span>Size Guide</span>
+            </button>
+            <span aria-hidden="true" className="text-[#cfd4da]">|</span>
             <a
               href={instagramHref}
               target="_blank"
@@ -417,6 +510,12 @@ export default function App() {
         product={activeProduct}
         onClose={() => setActiveProduct(null)}
         onAddToCart={handleAddToCart}
+      />
+
+      <SizeGuideModal
+        open={sizeGuideOpen}
+        initialCut={selectedCategory === 'T-Shirts' ? 'standard' : 'oversized'}
+        onClose={() => setSizeGuideOpen(false)}
       />
 
       {toast && (
