@@ -1,15 +1,15 @@
 {
   "name": "Soul Clothing",
   "short_name": "SOUL",
-  "description": "Wear Your Soul — Minimalist streetwear 3D showcase and store.",
-  "start_url": "/",
+  "description": "Wear Your Soul — Minimalist streetwear studio showcase and store.",
+  "start_url": ".",
   "display": "standalone",
   "background_color": "#f8f9fa",
   "theme_color": "#111315",
   "orientation": "portrait-primary",
   "icons": [
     {
-      "src": "/favicon.svg",
+      "src": "./favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
