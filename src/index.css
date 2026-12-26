@@ -1,0 +1,216 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Barlow Condensed", "Helvetica Neue", sans-serif;
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+:root {
+  --soul-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --soul-dur-fast: 120ms;
+  --soul-dur-med: 200ms;
+  --soul-dur-slow: 320ms;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    background-color: #f8f9fa;
+    color: #111315;
+    color-scheme: light;
+  }
+
+  body {
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #f8f9fa 0%, #ffffff 38%, #f8f9fa 100%);
+  }
+
+  :focus-visible {
+    outline: 2px solid #111315;
+    outline-offset: 2px;
+  }
+}
+
+/* Studio Hero Cyclorama Light-Grey Gradient Backdrop */
+.studio-hero-bg {
+  background:
+    radial-gradient(ellipse 68% 58% at 50% 44%, #ffffff 0%, #f1f3f5 52%, #e3e6ea 86%, #dcdfe4 100%);
+}
+
+.studio-hero-vignette {
+  background: radial-gradient(
+    ellipse 88% 82% at 50% 48%,
+    rgba(255, 255, 255, 0) 54%,
+    rgba(17, 19, 21, 0.068) 100%
+  );
+}
+
+/* Subtle 2.6% grain/noise overlay scoped strictly to hero */
+.studio-hero-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 160px 160px;
+  opacity: 0.026;
+}
+
+/* Soft multi-stop radial studio contact shadow beneath hero garment photo */
+.hero-contact-shadow {
+  background: radial-gradient(
+    ellipse 50% 50% at 50% 50%,
+    rgba(20, 22, 26, 0.28) 0%,
+    rgba(20, 22, 26, 0.14) 38%,
+    rgba(20, 22, 26, 0.04) 70%,
+    rgba(20, 22, 26, 0) 100%
+  );
+}
+
+/* Pure CSS dust mote drift */
+@keyframes dustFloat {
+  0% {
+    transform: translate3d(0, 12px, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.45;
+  }
+  80% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(0, -110px, 0);
+    opacity: 0;
+  }
+}
+
+.animate-dust {
+  animation: dustFloat var(--dust-dur, 12s) linear infinite;
+  animation-delay: var(--dust-delay, 0s);
+}
+
+/* Subtle gentle vertical hover breath on active hero photo */
+@keyframes heroGarmentFloat {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+.animate-hero-float {
+  animation: heroGarmentFloat 5.2s ease-in-out infinite;
+}
+
+@keyframes heroBreath {
+  0% {
+    transform: scale(0.975);
+  }
+  50% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-hero-breath {
+  animation: heroBreath 640ms var(--soul-ease) both;
+}
+
+@keyframes cartBump {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+.animate-cart-bump {
+  animation: cartBump 280ms var(--soul-ease);
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.animate-slide-in-right {
+  animation: slideInRight var(--soul-dur-slow) var(--soul-ease);
+}
+
+@keyframes fadeSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fadeSlideUp var(--soul-dur-slow) var(--soul-ease) both;
+}
+
+@keyframes captionSwap {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-caption-swap {
+  animation: captionSwap 260ms var(--soul-ease) both;
+}
+
+@keyframes drawCheck {
+  from { stroke-dashoffset: 24; }
+  to { stroke-dashoffset: 0; }
+}
+
+.animate-draw-check {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  animation: drawCheck 220ms var(--soul-ease) forwards;
+}
+
+@keyframes toastProgress {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+.animate-toast-progress {
+  transform-origin: left center;
+  animation: toastProgress 2600ms linear forwards;
+}
+
+@keyframes ringSweep {
+  from { stroke-dashoffset: 62.83; }
+  to { stroke-dashoffset: 0; }
+}
+
+.animate-ring-sweep {
+  animation: ringSweep 4400ms linear forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .animate-dust,
+  .animate-hero-float,
+  .animate-hero-breath,
+  .animate-cart-bump,
+  .animate-slide-in-right,
+  .animate-fade-up,
+  .animate-caption-swap,
+  .animate-draw-check,
+  .animate-toast-progress,
+  .animate-ring-sweep {
+    animation: none;
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Soul Clothing",
+  "description": "Modern minimalist streetwear showcase featuring a sequential 3D T-shirt studio hero and mobile-first shop for Soul Clothing (@soulout_clothings).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
