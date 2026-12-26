@@ -1,13 +1,24 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Heart, Ruler, ShoppingBag, Sparkles, X } from 'lucide-react';
 import {
-  BUNDLE_DISCOUNT_AMOUNT,
-  formatINR,
-  isTeeCategory,
-  type Product,
-} from '../data/products';
+  Check,
+  ChevronDown,
+  ExternalLink,
+  Heart,
+  Instagram,
+  Mail,
+  Ruler,
+  X,
+} from 'lucide-react';
+import { BRAND_INFO, formatINR, type Product } from '../data/products';
 import { useFocusTrap } from '../hooks/useFocusTrap';
-import { ALLOWED_SIZES, type AllowedSize } from '../utils/security';
+import {
+  ALLOWED_SIZES,
+  buildSafeInquiryMailtoUrl,
+  buildSafeInquirySummary,
+  copyTextSafely,
+  getTrustedInstagramUrl,
+  type AllowedSize,
+} from '../utils/security';
 import { SizeGuideModal } from './SizeGuideModal';
 
 interface ProductModalProps {
@@ -15,7 +26,6 @@ interface ProductModalProps {
   wishlisted: boolean;
   onToggleWishlist: (productId: string) => void;
   onClose: () => void;
-  onAddToCart: (product: Product, size: AllowedSize) => void;
 }
 
 export function ProductModal({
@@ -23,12 +33,12 @@ export function ProductModal({
   wishlisted,
   onToggleWishlist,
   onClose,
-  onAddToCart,
 }: ProductModalProps) {
   const modalRef = useRef<HTMLDivElement | null>(null);
   const [selectedSize, setSelectedSize] = useState<AllowedSize>('L');
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [careOpen, setCareOpen] = useState(true);
+  const [copiedInquiry, setCopiedInquiry] = useState(false);
 
   useFocusTrap(Boolean(product) && !sizeGuideOpen, modalRef, onClose);
 
@@ -37,13 +47,24 @@ export function ProductModal({
       setSelectedSize(product.sizes.includes('L') ? 'L' : product.sizes[0]);
       setSizeGuideOpen(false);
       setCareOpen(true);
+      setCopiedInquiry(false);
     }
   }, [product]);
 
   if (!product) return null;
 
   const formattedPrice = formatINR(product.price);
-  const eligibleForBundle = isTeeCategory(product.category);
+  const instagramHref = getTrustedInstagramUrl(BRAND_INFO.instagramUrl);
+  const mailtoHref = buildSafeInquiryMailtoUrl(product, selectedSize);
+
+  const handleInstagramInquiry = async () => {
+    const message = buildSafeInquirySummary(product, selectedSize);
+    const copied = await copyTextSafely(message);
+    if (copied) {
+      setCopiedInquiry(true);
+      window.setTimeout(() => setCopiedInquiry(false), 4000);
+    }
+  };
 
   return (
     <div
@@ -91,7 +112,7 @@ export function ProductModal({
           </button>
         </div>
 
-        <div className="sm:contents overflow-y-auto max-h-[calc(92vh-76px)] sm:max-h-none">
+        <div className="sm:contents overflow-y-auto max-h-[calc(92vh-88px)] sm:max-h-none">
           <div className="aspect-[3/4] sm:aspect-auto sm:min-h-[480px] bg-[#e2e5ea] overflow-hidden ring-1 ring-inset ring-black/5">
             <img
               src={product.image}
@@ -133,12 +154,10 @@ export function ProductModal({
                 {formattedPrice}
               </p>
 
-              {eligibleForBundle && (
-                <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#1f5132]">
-                  <Sparkles className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                  <span>Buy any 2 tees &amp; save {formatINR(BUNDLE_DISCOUNT_AMOUNT)} automatically</span>
-                </p>
-              )}
+              <p className="mt-2.5 text-xs text-[#4c5158] bg-[#f4f5f7] border border-[#e5e7eb] rounded-lg px-3 py-2 leading-relaxed">
+                Online orders opening soon. Message us on Instagram or email to check stock for
+                size <strong className="font-semibold text-[#111315]">{selectedSize}</strong>.
+              </p>
 
               <p className="text-sm text-[#4c5158] leading-relaxed mt-3.5">
                 {product.description}
@@ -152,7 +171,7 @@ export function ProductModal({
               <fieldset className="mt-4">
                 <div className="flex items-center justify-between mb-2">
                   <legend className="text-xs font-semibold text-[#111315]">
-                    Select Size
+                    Preferred Size
                   </legend>
                   <button
                     type="button"
@@ -211,38 +230,77 @@ export function ProductModal({
               </div>
             </div>
 
-            <div className="hidden sm:flex items-center gap-2.5 pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  onAddToCart(product, selectedSize);
-                  onClose();
-                }}
-                className="flex-1 inline-flex items-center justify-center gap-2 bg-[#111315] hover:bg-[#262a30] text-white text-sm font-medium py-3.5 px-5 rounded-full transition-colors cursor-pointer"
+            <div className="hidden sm:flex flex-col gap-2 pt-1">
+              <a
+                href={instagramHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={handleInstagramInquiry}
+                aria-label={`Inquire about ${product.title} size ${selectedSize} on Instagram (${BRAND_INFO.instagramHandle}), opens in new tab`}
+                className="group w-full inline-flex items-center justify-center gap-2 bg-[#111315] hover:bg-[#262a30] text-white text-sm font-medium py-3 px-4 rounded-full transition-colors whitespace-nowrap"
               >
-                <ShoppingBag className="w-4 h-4" />
-                <span>Add to Cart — {formattedPrice}</span>
-              </button>
+                <Instagram className="w-4 h-4" aria-hidden="true" />
+                <span>Inquire on Instagram</span>
+                <ExternalLink
+                  className="w-3.5 h-3.5 opacity-75 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+
+              <a
+                href={mailtoHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Email inquiry about ${product.title} size ${selectedSize} to ${BRAND_INFO.email}, opens in new tab`}
+                className="group w-full inline-flex items-center justify-center gap-2 bg-white hover:bg-[#f2f4f6] text-[#111315] border border-[#d6dae0] text-sm font-medium py-2.5 px-4 rounded-full transition-colors whitespace-nowrap"
+              >
+                <Mail className="w-4 h-4" aria-hidden="true" />
+                <span>Email Inquiry</span>
+                <ExternalLink
+                  className="w-3.5 h-3.5 opacity-60 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+
+              {copiedInquiry && (
+                <div
+                  role="status"
+                  aria-live="polite"
+                  className="flex items-center gap-1.5 text-xs text-[#1f5132] bg-[#edf6ef] border border-[#cfe5d4] rounded-lg px-3 py-2"
+                >
+                  <Check className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                  <span>Details copied — paste in your Instagram DM.</span>
+                </div>
+              )}
             </div>
           </div>
         </div>
 
-        <div className="sm:hidden sticky bottom-0 inset-x-0 bg-white border-t border-[#e5e7eb] px-4 py-3 flex items-center justify-between gap-3">
+        <div className="sm:hidden sticky bottom-0 inset-x-0 bg-white border-t border-[#e5e7eb] px-4 py-3 flex items-center justify-between gap-2.5">
           <div>
             <p className="text-[11px] text-[#6d737c]">Size {selectedSize}</p>
             <p className="text-sm font-bold text-[#111315] tabular-nums">{formattedPrice}</p>
           </div>
-          <button
-            type="button"
-            onClick={() => {
-              onAddToCart(product, selectedSize);
-              onClose();
-            }}
-            className="flex-1 inline-flex items-center justify-center gap-2 bg-[#111315] active:scale-[0.98] text-white text-sm font-medium py-3 px-4 rounded-full transition-transform cursor-pointer"
+          <a
+            href={mailtoHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label={`Email inquiry about ${product.title}`}
+            className="inline-flex items-center justify-center p-3 rounded-full border border-[#d6dae0] text-[#111315] hover:bg-[#f2f4f6]"
           >
-            <ShoppingBag className="w-4 h-4" />
-            <span>Add to Cart</span>
-          </button>
+            <Mail className="w-4 h-4" aria-hidden="true" />
+          </a>
+          <a
+            href={instagramHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={handleInstagramInquiry}
+            aria-label={`Inquire on Instagram about ${product.title} size ${selectedSize}`}
+            className="flex-1 inline-flex items-center justify-center gap-2 bg-[#111315] active:scale-[0.98] text-white text-sm font-medium py-3 px-4 rounded-full transition-transform whitespace-nowrap"
+          >
+            <Instagram className="w-4 h-4" aria-hidden="true" />
+            <span>DM to Inquire</span>
+          </a>
         </div>
       </div>
 

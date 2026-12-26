@@ -7,18 +7,14 @@ import {
   Heart,
   Instagram,
   Mail,
-  Plus,
-  RefreshCw,
+  MessageCircle,
   Ruler,
   Search,
-  Sparkles,
-  Truck,
-  Wallet,
+  Shirt,
   X,
 } from 'lucide-react';
 import {
   BRAND_INFO,
-  BUNDLE_DISCOUNT_AMOUNT,
   CATEGORIES,
   formatINR,
   PRODUCTS,
@@ -29,43 +25,38 @@ import {
 } from './data/products';
 import { HeroPhotoShowcase } from './components/HeroPhotoShowcase';
 import { Navbar } from './components/Navbar';
-import { CartDrawer, type CartItem } from './components/CartDrawer';
 import { ProductModal } from './components/ProductModal';
 import { SizeGuideModal } from './components/SizeGuideModal';
 import {
   ALLOWED_SIZES,
-  clampQuantity,
   getTrustedEmail,
   getTrustedInstagramUrl,
-  isAllowedSize,
-  loadCartFromStorage,
   loadWishlistFromStorage,
   sanitizeText,
-  saveCartToStorage,
   saveWishlistToStorage,
   type AllowedSize,
 } from './utils/security';
 
-const TRUST_ITEMS = [
-  {
-    icon: Truck,
-    title: 'Free Shipping',
-    detail: 'On orders over ₹1,999',
-  },
-  {
-    icon: Wallet,
-    title: 'COD & UPI',
-    detail: 'Flexible payment options',
-  },
-  {
-    icon: RefreshCw,
-    title: '7-Day Exchange',
-    detail: 'Easy size swap support',
-  },
+const SHOWCASE_HIGHLIGHTS = [
   {
     icon: Clock,
-    title: 'Fast Dispatch',
-    detail: 'Ships in 24–48 hrs',
+    title: 'Online Orders Soon',
+    detail: 'Catalog preview mode',
+  },
+  {
+    icon: MessageCircle,
+    title: 'DM Inquiries',
+    detail: BRAND_INFO.instagramHandle,
+  },
+  {
+    icon: Shirt,
+    title: 'Heavyweight Cotton',
+    detail: '220–420 GSM studio cuts',
+  },
+  {
+    icon: Ruler,
+    title: 'Sizes S – XL',
+    detail: 'Oversized & standard fits',
   },
 ];
 
@@ -76,21 +67,13 @@ export default function App() {
   const [sortBy, setSortBy] = useState<SortOption>('featured');
   const [savedOnly, setSavedOnly] = useState(false);
 
-  const [cartItems, setCartItems] = useState<CartItem[]>(loadCartFromStorage);
   const [wishlistIds, setWishlistIds] = useState<string[]>(loadWishlistFromStorage);
-  const [cartOpen, setCartOpen] = useState(false);
-  const [cartBumpKey, setCartBumpKey] = useState(0);
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   const [sizeGuideOpen, setSizeGuideOpen] = useState(false);
   const [toast, setToast] = useState<{ id: number; message: string } | null>(null);
-  const [recentlyAddedId, setRecentlyAddedId] = useState<string | null>(null);
 
   const instagramHref = getTrustedInstagramUrl(BRAND_INFO.instagramUrl);
   const trustedEmail = getTrustedEmail(BRAND_INFO.email);
-
-  useEffect(() => {
-    saveCartToStorage(cartItems);
-  }, [cartItems]);
 
   useEffect(() => {
     saveWishlistToStorage(wishlistIds);
@@ -125,11 +108,6 @@ export default function App() {
     return matches;
   }, [selectedCategory, selectedSizeFilter, searchQuery, sortBy, savedOnly, wishlistSet]);
 
-  const cartCount = useMemo(
-    () => cartItems.reduce((sum, item) => sum + item.quantity, 0),
-    [cartItems]
-  );
-
   const showToast = (message: string) => {
     const id = Date.now();
     setToast({ id, message });
@@ -149,49 +127,10 @@ export default function App() {
     });
   };
 
-  const handleAddToCart = (product: Product, rawSize: string = 'L') => {
-    if (!isAllowedSize(rawSize)) return;
-    const size: AllowedSize = rawSize;
-
-    setCartItems((prev) => {
-      const existing = prev.find((i) => i.product.id === product.id && i.size === size);
-      if (existing) {
-        return prev.map((i) =>
-          i.product.id === product.id && i.size === size
-            ? { ...i, quantity: clampQuantity(i.quantity + 1) }
-            : i
-        );
-      }
-      return [...prev, { product, size, quantity: 1 }];
-    });
-    setCartBumpKey((k) => k + 1);
-    setRecentlyAddedId(product.id);
-    window.setTimeout(() => {
-      setRecentlyAddedId((curr) => (curr === product.id ? null : curr));
-    }, 1150);
-    showToast(`Added ${product.title} (${size}) — ${formatINR(product.price)}`);
+  const handleToggleSavedFromNav = () => {
+    setSavedOnly((prev) => !prev);
+    document.getElementById('shop')?.scrollIntoView({ behavior: 'smooth' });
   };
-
-  const handleUpdateQty = (productId: string, size: AllowedSize, delta: number) => {
-    setCartItems((prev) =>
-      prev
-        .map((item) => {
-          if (item.product.id !== productId || item.size !== size) return item;
-          const nextQty = item.quantity + delta;
-          if (nextQty <= 0) return null;
-          return { ...item, quantity: Math.min(99, nextQty) };
-        })
-        .filter((item): item is CartItem => item !== null)
-    );
-  };
-
-  const handleRemoveItem = (productId: string, size: AllowedSize) => {
-    setCartItems((prev) =>
-      prev.filter((item) => !(item.product.id === productId && item.size === size))
-    );
-  };
-
-  const handleClearCart = () => setCartItems([]);
 
   const handleResetFilters = () => {
     setSelectedCategory('All');
@@ -223,20 +162,27 @@ export default function App() {
 
       {/* Sticky Minimal Navbar */}
       <Navbar
-        cartCount={cartCount}
-        cartBumpKey={cartBumpKey}
-        onOpenCart={() => setCartOpen(true)}
+        savedCount={wishlistIds.length}
+        savedActive={savedOnly}
+        onToggleSaved={handleToggleSavedFromNav}
       />
 
-      {/* Section 2: Trust Info Strip & E-Commerce Product Showcase */}
+      {/* Section 2: Showcase Highlights & Product Catalog */}
       <main id="main-content" className="flex-1">
-        <section aria-label="Shipping and service highlights" className="bg-white border-b border-[#e5e7eb]">
+        <section
+          aria-label="Collection highlights"
+          className="bg-white border-b border-[#e5e7eb]"
+        >
           <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
-            {TRUST_ITEMS.map((item) => {
+            {SHOWCASE_HIGHLIGHTS.map((item) => {
               const Icon = item.icon;
               return (
                 <div key={item.title} className="flex items-center gap-3 min-w-0">
-                  <Icon className="w-4 h-4 text-[#111315] shrink-0" strokeWidth={1.75} aria-hidden="true" />
+                  <Icon
+                    className="w-4 h-4 text-[#111315] shrink-0"
+                    strokeWidth={1.75}
+                    aria-hidden="true"
+                  />
                   <div className="min-w-0">
                     <p className="text-xs font-semibold text-[#111315] truncate">{item.title}</p>
                     <p className="text-[11px] text-[#6d737c] truncate">{item.detail}</p>
@@ -251,19 +197,14 @@ export default function App() {
           <div className="flex flex-col gap-5 pb-6 border-b border-[#e5e7eb]">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <p className="text-xs text-[#6d737c] flex flex-wrap items-center gap-2">
-                  <span>Drop 01 · Free shipping over ₹1,999</span>
-                  <span aria-hidden="true" className="text-[#cfd4da]">·</span>
-                  <span className="inline-flex items-center gap-1 text-[#1f5132] font-medium">
-                    <Sparkles className="w-3 h-3" aria-hidden="true" />
-                    Buy 2+ tees, save {formatINR(BUNDLE_DISCOUNT_AMOUNT)}
-                  </span>
+                <p className="text-xs text-[#6d737c]">
+                  Drop 01 · Online orders opening soon · Prices ₹450 – ₹699
                 </p>
                 <h2
                   style={{ fontFamily: 'var(--font-display)' }}
                   className="text-3xl sm:text-4xl font-bold tracking-[0.03em] text-[#111315] mt-1"
                 >
-                  SHOP THE COLLECTION
+                  EXPLORE THE COLLECTION
                 </h2>
               </div>
 
@@ -313,7 +254,7 @@ export default function App() {
               </div>
             </div>
 
-            {/* Category, Wishlist, Size Filter & Size Guide */}
+            {/* Category, Saved, Size Filter & Size Guide */}
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex flex-wrap items-center gap-2.5">
                 <div
@@ -401,7 +342,13 @@ export default function App() {
                   }`}
                 >
                   <Heart
-                    className={`w-3.5 h-3.5 ${savedOnly ? 'fill-white' : wishlistIds.length > 0 ? 'fill-[#111315] text-[#111315]' : ''}`}
+                    className={`w-3.5 h-3.5 ${
+                      savedOnly
+                        ? 'fill-white'
+                        : wishlistIds.length > 0
+                          ? 'fill-[#111315] text-[#111315]'
+                          : ''
+                    }`}
                     aria-hidden="true"
                   />
                   <span>Saved ({wishlistIds.length})</span>
@@ -447,13 +394,8 @@ export default function App() {
               className="mt-8 grid grid-cols-1 min-[360px]:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6"
             >
               {filteredProducts.map((product, index) => {
-                const justAdded = recentlyAddedId === product.id;
                 const isSaved = wishlistSet.has(product.id);
                 const priceLabel = formatINR(product.price);
-                const quickAddSize: AllowedSize =
-                  selectedSizeFilter !== 'All' && product.sizes.includes(selectedSizeFilter)
-                    ? selectedSizeFilter
-                    : 'L';
                 return (
                   <article
                     key={product.id}
@@ -465,7 +407,7 @@ export default function App() {
                         type="button"
                         onClick={() => setActiveProduct(product)}
                         className="block w-full h-full cursor-pointer text-left"
-                        aria-label={`Quick view ${product.title}`}
+                        aria-label={`View details for ${product.title}`}
                       >
                         <img
                           src={product.image}
@@ -538,36 +480,11 @@ export default function App() {
 
                         <button
                           type="button"
-                          onClick={() => handleAddToCart(product, quickAddSize)}
-                          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-colors duration-200 cursor-pointer whitespace-nowrap ${
-                            justAdded
-                              ? 'bg-[#1f5132] text-white'
-                              : 'bg-[#111315] hover:bg-[#2a2e35] text-white'
-                          }`}
-                          aria-label={`Add ${product.title} size ${quickAddSize} (${priceLabel}) to bag`}
+                          onClick={() => setActiveProduct(product)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-[#111315] hover:bg-[#2a2e35] text-white transition-colors duration-200 cursor-pointer whitespace-nowrap"
+                          aria-label={`View and inquire about ${product.title} (${priceLabel})`}
                         >
-                          {justAdded ? (
-                            <>
-                              <svg
-                                viewBox="0 0 24 24"
-                                className="w-3.5 h-3.5"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="2.5"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                aria-hidden="true"
-                              >
-                                <path d="M5 12l5 5L20 7" className="animate-draw-check" />
-                              </svg>
-                              <span>Added</span>
-                            </>
-                          ) : (
-                            <>
-                              <Plus className="w-3.5 h-3.5" aria-hidden="true" />
-                              <span>Add</span>
-                            </>
-                          )}
+                          <span>Inquire</span>
                         </button>
                       </div>
                     </div>
@@ -594,7 +511,7 @@ export default function App() {
             </div>
 
             <div className="lg:col-span-5 space-y-5">
-              <p className="text-xs text-[#6d737c]">Studio Rack · Heavyweight Cuts</p>
+              <p className="text-xs text-[#6d737c]">Studio Rack · Online Orders Coming Soon</p>
               <blockquote
                 style={{ fontFamily: 'var(--font-display)' }}
                 className="text-3xl sm:text-4xl font-bold tracking-[0.025em] leading-[1.02] text-[#111315] text-balance"
@@ -604,7 +521,8 @@ export default function App() {
               <p className="text-sm sm:text-[15px] text-[#4c5158] leading-relaxed">
                 Small-batch graphic tees and brushed fleece engineered with boxy
                 drop-shoulder proportions, mineral washes, and dense prints.
-                Direct orders ship across India and worldwide through Instagram DM or email.
+                Online ordering isn&apos;t open just yet—follow or message us on
+                Instagram for drop alerts and direct inquiries.
               </p>
 
               <div className="pt-1 flex flex-wrap items-center gap-3">
@@ -705,21 +623,11 @@ export default function App() {
         </div>
       </footer>
 
-      <CartDrawer
-        open={cartOpen}
-        items={cartItems}
-        onClose={() => setCartOpen(false)}
-        onUpdateQty={handleUpdateQty}
-        onRemoveItem={handleRemoveItem}
-        onClearCart={handleClearCart}
-      />
-
       <ProductModal
         product={activeProduct}
         wishlisted={activeProduct ? wishlistSet.has(activeProduct.id) : false}
         onToggleWishlist={handleToggleWishlist}
         onClose={() => setActiveProduct(null)}
-        onAddToCart={handleAddToCart}
       />
 
       <SizeGuideModal

@@ -1,15 +1,15 @@
 import { useState } from 'react';
-import { ExternalLink, Menu, ShoppingBag, X } from 'lucide-react';
+import { ExternalLink, Heart, Menu, X } from 'lucide-react';
 import { BRAND_INFO } from '../data/products';
 import { getTrustedInstagramUrl } from '../utils/security';
 
 interface NavbarProps {
-  cartCount: number;
-  cartBumpKey: number;
-  onOpenCart: () => void;
+  savedCount: number;
+  savedActive: boolean;
+  onToggleSaved: () => void;
 }
 
-export function Navbar({ cartCount, cartBumpKey, onOpenCart }: NavbarProps) {
+export function Navbar({ savedCount, savedActive, onToggleSaved }: NavbarProps) {
   const [menuOpen, setMenuOpen] = useState(false);
   const instagramHref = getTrustedInstagramUrl(BRAND_INFO.instagramUrl);
 
@@ -48,18 +48,23 @@ export function Navbar({ cartCount, cartBumpKey, onOpenCart }: NavbarProps) {
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={onOpenCart}
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-full bg-[#111315] text-white text-xs font-medium hover:bg-[#262a30] transition-colors cursor-pointer whitespace-nowrap"
-            aria-label={`Open shopping bag with ${cartCount} items`}
+            onClick={onToggleSaved}
+            aria-pressed={savedActive}
+            className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium transition-colors cursor-pointer whitespace-nowrap border ${
+              savedActive
+                ? 'bg-[#111315] text-white border-[#111315]'
+                : 'bg-white text-[#111315] border-[#dfe2e6] hover:border-[#111315]'
+            }`}
+            aria-label={`View saved pieces (${savedCount})`}
           >
-            <ShoppingBag className="w-4 h-4" />
-            <span
-              key={cartBumpKey}
-              aria-live="polite"
-              aria-atomic="true"
-              className={`tabular-nums ${cartBumpKey > 0 ? 'animate-cart-bump inline-block' : ''}`}
-            >
-              {cartCount}
+            <Heart
+              className={`w-3.5 h-3.5 ${
+                savedActive ? 'fill-white' : savedCount > 0 ? 'fill-[#111315]' : ''
+              }`}
+              aria-hidden="true"
+            />
+            <span className="tabular-nums" aria-live="polite" aria-atomic="true">
+              {savedCount}
             </span>
           </button>
 

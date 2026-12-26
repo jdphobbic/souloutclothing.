@@ -56,14 +56,6 @@ export const BRAND_INFO = {
   rackHeight: 347,
 };
 
-export const FREE_SHIPPING_THRESHOLD = 1999;
-export const BUNDLE_MIN_TEES = 2;
-export const BUNDLE_DISCOUNT_AMOUNT = 300;
-
-export function isTeeCategory(category: Product['category']): boolean {
-  return category === 'T-Shirts' || category === 'Oversized';
-}
-
 export const HERO_COLORWAYS: HeroColorway[] = [
   {
     id: 'matte-black',
@@ -121,7 +113,7 @@ export const PRODUCTS: Product[] = [
     swatchHex: '#171c26',
     fabricWeightGsm: 240,
     fabricNote: '240 GSM combed cotton',
-    price: 1299,
+    price: 599,
     image: './assets/products/studio/wolf-lightning.jpg',
     imageWidth: 720,
     imageHeight: 960,
@@ -145,7 +137,7 @@ export const PRODUCTS: Product[] = [
     swatchHex: '#ede7dc',
     fabricWeightGsm: 220,
     fabricNote: '220 GSM cotton jersey',
-    price: 1199,
+    price: 549,
     image: './assets/products/studio/unreal-portraits.jpg',
     imageWidth: 720,
     imageHeight: 960,
@@ -169,7 +161,7 @@ export const PRODUCTS: Product[] = [
     swatchHex: '#dfd7c8',
     fabricWeightGsm: 240,
     fabricNote: '240 GSM heavyweight cotton',
-    price: 1299,
+    price: 599,
     image: './assets/products/studio/black-panther.jpg',
     imageWidth: 720,
     imageHeight: 960,
@@ -192,7 +184,7 @@ export const PRODUCTS: Product[] = [
     swatchHex: '#33312f',
     fabricWeightGsm: 250,
     fabricNote: '250 GSM mineral-wash cotton',
-    price: 1249,
+    price: 579,
     image: './assets/products/studio/balance-acid.jpg',
     imageWidth: 720,
     imageHeight: 960,
@@ -216,7 +208,7 @@ export const PRODUCTS: Product[] = [
     swatchHex: '#181a1d',
     fabricWeightGsm: 220,
     fabricNote: '220 GSM ringspun cotton',
-    price: 1099,
+    price: 450,
     image: './assets/products/studio/soul-classic.jpg',
     imageWidth: 720,
     imageHeight: 960,
@@ -239,7 +231,7 @@ export const PRODUCTS: Product[] = [
     swatchHex: '#768473',
     fabricWeightGsm: 240,
     fabricNote: '240 GSM garment-dyed cotton',
-    price: 1149,
+    price: 499,
     image: './assets/products/studio/zenith-sage.jpg',
     imageWidth: 720,
     imageHeight: 960,
@@ -263,7 +255,7 @@ export const PRODUCTS: Product[] = [
     swatchHex: '#edeae4',
     fabricWeightGsm: 420,
     fabricNote: '420 GSM brushed fleece',
-    price: 2199,
+    price: 679,
     image: './assets/products/studio/chalk-hoodie.jpg',
     imageWidth: 720,
     imageHeight: 960,
@@ -286,7 +278,7 @@ export const PRODUCTS: Product[] = [
     swatchHex: '#2a2d32',
     fabricWeightGsm: 420,
     fabricNote: '420 GSM looped fleece',
-    price: 2299,
+    price: 699,
     image: './assets/products/studio/shadow-hoodie.jpg',
     imageWidth: 720,
     imageHeight: 960,
